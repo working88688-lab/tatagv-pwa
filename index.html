@@ -1,0 +1,69 @@
+<!--
+ * @Author: yin_shi_1251
+ * @FilePath: /new_h5_app/index.html
+ * @Date: 2021-09-01 20:52:16
+ * @LastEditors: zi_qi
+ * @LastEditTime: 2024-02-05 15:00:27
+ * @Description: 
+-->
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="renderer" content="webkit" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=0,viewport-fit=cover"
+    />
+
+    <title><%= title %></title>
+    <link rel="icon" href="/logo.png" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <style>
+        body {
+          margin: 0;
+        }
+
+        .app-loading {
+          display: flex;
+          width: 100%;
+          height: 100%;
+          justify-content: center;
+          align-items: center;
+          flex-direction: column;
+        }
+
+        .app-loading img {
+          width: 100%;
+          height: 100%;
+        }
+      </style>
+      <div class="app-loading">
+        <img src="/bg_splash.jpg" />
+      </div>
+    </div>
+      <script>
+    const app = window.location.search.includes('app')
+    const dom = document.querySelector('.app-loading').children[0]
+    let link = document.head.querySelector('link[rel="icon"]');
+    if (app) {
+      dom.src = '/bg_splash_majia.jpg'
+      link.href = '/logo_majia.png'
+      sessionStorage.setItem('app', 'app')
+      document.title = '翻咔视频'
+    } else {
+      dom.src = '/bg_splash.jpg'
+      link.href = '/logo.png'
+      document.title = '他他GV'
+    }
+  </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

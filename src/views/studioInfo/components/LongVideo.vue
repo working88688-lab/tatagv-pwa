@@ -1,0 +1,55 @@
+<!--
+ * @Author: zi_qi
+ * @Date: 2023-03-03 15:49:38
+ * @LastEditors: zi_qi
+ * @LastEditTime: 2023-03-28 09:38:05
+ * @Description: 
+-->
+<script lang="ts">
+  export default {
+    name: 'LongVideo',
+  }
+</script>
+<script setup lang="ts">
+  import { onMounted, watch } from 'vue'
+
+  import { VideoCell } from '/@/components/VideoCell'
+  import { PullRefreshList } from '/@/components/PullRefreshList'
+  import { useFetchUserVideos } from '/@/apiFetchHooks/user'
+
+  const props = defineProps<{ word: string; idx: number; userId: number }>()
+  const { fetchParams, ...config } = useFetchUserVideos({
+    videoMark: 1,
+    userId: props.userId,
+    pageSize: 10,
+    title: props.word,
+  })
+  watch([() => props.word, () => props.idx], (v) => {
+    if (v[0] && v[1] === 0) {
+      fetchParams.title = v[0]
+      config.refresh()
+    }
+  })
+  onMounted(() => {
+    config.run()
+  })
+</script>
+<template>
+  <PullRefreshList :config="config">
+    <div class="list">
+      <div class="video" v-for="video in config.dataList.value">
+        <VideoCell :video="video" />
+      </div>
+    </div>
+  </PullRefreshList>
+</template>
+<style lang="less" scoped>
+  .list {
+    width: 372px;
+    margin: 15px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, 182px);
+    grid-column-gap: 8px;
+    grid-row-gap: 12px;
+  }
+</style>
