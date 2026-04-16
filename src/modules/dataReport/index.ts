@@ -1,6 +1,7 @@
 import { pageMap, videoBehaviorMap } from './map'
 import { DataReportingParams } from './models'
 import { getBaseReq, getUrlParam, sendToWorker } from './utils'
+import { trackWebSdkEvent } from '/@/utils/websdk'
 import { AdvertisementInfo } from '/@/models/ads'
 import { VideoType } from '/@/models/video'
 import { VideoDetailType } from '/@/models/video/play'
@@ -290,6 +291,17 @@ class DataReporter {
 export const useDataReporting = (params: DataReportingParams) => {
   const baseReq = getBaseReq(params)
   sendToWorker('report', { ...baseReq, ...params })
+  // 同步一份到 WebSDK（不阻塞，不影响现有上报链路）
+  try {
+    const merged = { ...baseReq, ...params }
+    // 不把 SDK 关心的字段重复塞进 payload，保持 payload 更“业务化”
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { event, event_id, app_id, channel, client_ts, device, device_id, sid, uid, user_agent, ...payload } =
+      merged as any
+    void trackWebSdkEvent(params.event, payload)
+  } catch {
+    // ignore
+  }
 }
 
 export const appInstallReport = () => {

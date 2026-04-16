@@ -23,6 +23,7 @@
 <script lang="ts" setup>
   import { useRoute } from 'vue-router'
   import { StartAd } from '/@/components/StattAd'
+  import { initWebSdkOnce, setWebSdkChannel, setWebSdkUid } from '/@/utils/websdk'
   const route = useRoute()
 
   const adsManager = computed(() => adStore.getAdsManagers[AdPlaceEnum.START])
@@ -39,6 +40,8 @@
     const query = route.query
     const code = (query.ch as string) || ''
     const invite = (query.p as string) || ''
+    // 渠道码需要贯穿整条链路（注册/埋点），持久化便于后续 SDK init 使用
+    setWebSdkChannel(code)
     const params = {
       code: `{ch:"${code}",p:"${invite}"}`,
       deviceId: deviceId.value,
@@ -48,6 +51,11 @@
     const { token } = data.value!
     appStore.commitTokenState(token)
     appStore.commitUserInfoState(data.value!)
+    setWebSdkUid(String(data.value?.userId ?? ''))
+    void initWebSdkOnce({
+      uid: String(data.value?.userId ?? ''),
+      channel: code,
+    })
     adStore.initAdInfos()
     appStore.initAppAnnouncement()
     aiStore.initAiUrl()

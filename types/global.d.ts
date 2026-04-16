@@ -26,6 +26,16 @@ declare global {
   interface Window {
     // Global vue app instance
     __APP__: App
+    WebSDK?: {
+      init?: (options: { appId: string; uid: string; channel: string; encryptedConfig: string }) => any
+      setUid?: (uid: string) => any
+      setChannel?: (channel: string) => any
+      setContext?: (ctx: { uid?: string; channel?: string }) => any
+      notifyPageLoad?: () => any
+      flush?: () => Promise<any>
+      track?: (params: { event: string; payload?: Record<string, any> }, endpointOverride?: string) => Promise<any>
+      version?: string
+    }
   }
 
   // vue

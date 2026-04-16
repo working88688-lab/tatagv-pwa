@@ -24,6 +24,7 @@
   import { filesStore } from '/@/store/modules/files'
   import StartPage from '/@/views/sys/startPage/index.vue'
   import Player1 from '/@/views/wonderful/Coms/Player1.vue'
+  import { getWebSdkChannelPersisted, initWebSdkOnce, setWebSdkUid } from '/@/utils/websdk'
 
   const isLogined = computed(() => appStore.getIsLogined)
 
@@ -56,6 +57,12 @@
     filesStore.initFileKeys()
 
     if (isLogined.value) {
+      const uid = String(appStore.getUserInfoState?.userId ?? '')
+      setWebSdkUid(uid)
+      void initWebSdkOnce({
+        uid,
+        channel: getWebSdkChannelPersisted(),
+      })
       initSysData()
     }
   })
